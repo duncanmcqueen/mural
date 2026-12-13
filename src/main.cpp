@@ -107,6 +107,11 @@ void setup()
             Log.println("Could not disable 802.11n (HT) - WiFi may be less reliable");
         }
 
+        // The radio is allowed to sleep by default, which costs 200-400 ms on every response
+        // (and on every command during a drawing) while the modem wakes for the AP's beacon.
+        // Mural runs off a mains supply, so there is nothing to save: keep the radio awake.
+        WiFi.setSleep(false);
+
         WiFiManager wifiManager;
 
         std::function<void()> serverCallback = [&] () {
