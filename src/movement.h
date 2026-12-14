@@ -23,14 +23,21 @@ constexpr float homedStepOffsetMM = 40.0;   // Length of fully retracted belt hi
 const int homedStepsOffset = int((homedStepOffsetMM / circumference) * stepsPerRotation);
 constexpr double mass_bot = 0.55;   // Mass of the mural bot [kg].
 constexpr double g_constant = 9.81; // Earth's gravitational acceleration constant [m/s^2]. Please adjust when running Mural on other planets!
-constexpr double d_t = 76.927;      // [mm] Distance of tangent points, where belts touch the pulleys.
-                                    // Calculated as (axis distance) 85.90 - (diameter) 12.69/sqrt(2).
-                                    // Upstream corrected the axis distance from 85.00 to 85.90 in
-                                    // nikivanov/mural commit 7b23140, measured on the v1.1 hardware.
-constexpr double d_p = 4.4866;      // [mm] distance from Q to center of pen. Calculated as diameter/(2 * sqrt(2)).
-constexpr double d_m = 10.0 + d_p;  // [mm] Distance from line connecting tangent points to center of mass of bot (projected onto wall plane).
-                                    // The point where d_m and d_t meet shall be called Q.
-                                    // The center of mass sits roughly at the bottom of the pen opening.
+constexpr double pulleyAxisDistance = 85.90; // [mm] Distance between the two pulley axes.
+                                            // Upstream corrected this from 85.00 to 85.90 in
+                                            // nikivanov/mural commit 7b23140, measured on v1.1 hardware.
+constexpr double axesToCenterOfMass = 10.0; // [mm] Distance from the line connecting the pulley axes
+                                            // to the center of mass of the bot (projected onto the wall plane).
+// The tangent-point geometry depends on the pulley diameter, so derive it rather than pasting
+// numbers that would silently drift if the diameter is ever re-measured. q is the offset of each
+// belt tangent point from its pulley center, in both x and y: diameter / (2 * sqrt(2)).
+constexpr double kInvTwoSqrtTwo = 0.35355339059327373; // = 1 / (2 * sqrt(2))
+constexpr double qTangent = diameter * kInvTwoSqrtTwo;
+constexpr double d_t = pulleyAxisDistance - 2.0 * qTangent; // [mm] Distance of tangent points, where belts touch the pulleys.
+constexpr double d_p = qTangent;                            // [mm] Distance from Q to center of pen.
+constexpr double d_m = axesToCenterOfMass + qTangent;       // [mm] Distance from line connecting tangent points to center of mass.
+                                                            // The point where d_m and d_t meet shall be called Q.
+                                                            // The center of mass sits roughly at the bottom of the pen opening.
 constexpr double belt_elongation_coefficient = 5e-5; // [m/N] elongation of the belts under force.
 const int HOME_Y_OFFSET_MM = 350;   // Y coordinate of mural home position in image coordinate system [mm].
 
