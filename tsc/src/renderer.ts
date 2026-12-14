@@ -13,6 +13,12 @@ export function renderPathsToCommands(paths: paper.Path[], width: number, height
         }
 
         const points = p.segments.map(s => s.point);
+        if (points.some(pt => !Number.isFinite(pt.x) || !Number.isFinite(pt.y))) {
+            // A NaN coordinate fails every comparison in the clip below and would survive it,
+            // putting "NaN" in the command stream and making the firmware reject the drawing.
+            // Rectangle.contains() used to filter these out point by point; drop the whole path.
+            continue;
+        }
         if (p.closed) {
             points.push(p.firstSegment.point);
         }
